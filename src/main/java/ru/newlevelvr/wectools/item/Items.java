@@ -1,6 +1,5 @@
 package ru.newlevelvr.wectools.item;
 
-import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
@@ -13,6 +12,7 @@ import ru.newlevelvr.wectools.WorldEditColoredTools;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class Items {
 
@@ -39,8 +39,7 @@ public class Items {
             .build();
 
     private static Item registerTool(String id) {
-        var itemId = new Identifier(WorldEditColoredTools.MOD_ID, id);
-        var item = Registry.register(Registries.ITEM, itemId, new Item(new FabricItemSettings().maxCount(1)));
+        var item = Registry.register(Registries.ITEM, identifier(id), new Item(new Item.Settings().maxCount(1)));
         ITEMS.add(item);
         return item;
     }
@@ -54,6 +53,10 @@ public class Items {
     public static void registerTools() {
         TOOLS.forEach(Items::registerToolGroup);
         wand = registerTool("wand");
-        Registry.register(Registries.ITEM_GROUP, new Identifier(WorldEditColoredTools.MOD_ID, "tools"), ITEM_GROUP);
+        Registry.register(Registries.ITEM_GROUP, identifier("tools"), ITEM_GROUP);
+    }
+
+    private static Identifier identifier(String path) {
+        return Objects.requireNonNull(Identifier.tryParse(WorldEditColoredTools.MOD_ID + ":" + path));
     }
 }
