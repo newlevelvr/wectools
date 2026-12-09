@@ -1,3 +1,4 @@
+import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 
 plugins {
@@ -10,6 +11,9 @@ version = project.mod_version
 group = project.maven_group
 
 def minecraftVersions = new JsonSlurper().parse(file('src/main/resources/fabric.mod.json')).depends.minecraft
+def itemModels = fileTree('src/main/resources/assets/wectools/models/item') {
+    include '*.json'
+}
 
 base {
     archivesName = project.archives_base_name
@@ -32,6 +36,17 @@ processResources {
     filteringCharset = 'UTF-8'
     filesMatching('fabric.mod.json') {
         expand(metadata)
+    }
+
+    // Minecraft 1.21.4+ uses item definitions that point to the existing models.
+    doLast {
+        def definitions = new File(destinationDir, 'assets/wectools/items')
+        definitions.mkdirs()
+        itemModels.each { modelFile ->
+            def id = modelFile.name.replaceFirst(/\.json$/, '')
+            def definition = [model: [type: 'minecraft:model', model: "wectools:item/${id}"]]
+            new File(definitions, modelFile.name).setText(JsonOutput.toJson(definition) + '\n', 'UTF-8')
+        }
     }
 }
 

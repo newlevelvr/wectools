@@ -6,6 +6,8 @@ import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import ru.newlevelvr.wectools.WorldEditColoredTools;
@@ -39,7 +41,9 @@ public class Items {
             .build();
 
     private static Item registerTool(String id) {
-        var item = Registry.register(Registries.ITEM, identifier(id), new Item(new Item.Settings().maxCount(1)));
+        var key = RegistryKey.of(RegistryKeys.ITEM, identifier(id));
+        var settings = new Item.Settings().registryKey(key).maxCount(1);
+        var item = Registry.register(Registries.ITEM, key, new Item(settings));
         ITEMS.add(item);
         return item;
     }
