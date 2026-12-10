@@ -1,20 +1,19 @@
 package ru.newlevelvr.wectools.item;
 
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroup;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import ru.newlevelvr.wectools.WorldEditColoredTools;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public class Items {
 
@@ -34,16 +33,16 @@ public class Items {
         return wand;
     }
 
-    public static final ItemGroup ITEM_GROUP = FabricItemGroup.builder()
-            .displayName(Text.translatable("itemGroup.wectools.tools"))
+    public static final CreativeModeTab ITEM_GROUP = FabricCreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.wectools.tools"))
             .icon(() -> new ItemStack(getWand()))
-            .entries((context, entries) -> ITEMS.forEach(entries::add))
+            .displayItems((_, entries) -> ITEMS.forEach(entries::accept))
             .build();
 
     private static Item registerTool(String id) {
-        var key = RegistryKey.of(RegistryKeys.ITEM, identifier(id));
-        var settings = new Item.Settings().registryKey(key).maxCount(1);
-        var item = Registry.register(Registries.ITEM, key, new Item(settings));
+        var key = ResourceKey.create(Registries.ITEM, identifier(id));
+        var properties = new Item.Properties().setId(key).stacksTo(1);
+        var item = Registry.register(BuiltInRegistries.ITEM, key, new Item(properties));
         ITEMS.add(item);
         return item;
     }
@@ -57,10 +56,10 @@ public class Items {
     public static void registerTools() {
         TOOLS.forEach(Items::registerToolGroup);
         wand = registerTool("wand");
-        Registry.register(Registries.ITEM_GROUP, identifier("tools"), ITEM_GROUP);
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, identifier("tools"), ITEM_GROUP);
     }
 
     private static Identifier identifier(String path) {
-        return Objects.requireNonNull(Identifier.tryParse(WorldEditColoredTools.MOD_ID + ":" + path));
+        return Identifier.fromNamespaceAndPath(WorldEditColoredTools.MOD_ID, path);
     }
 }
