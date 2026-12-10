@@ -1,0 +1,29 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "All-Rights-Reserved"
+issueTrackerURL = "https://github.com/newlevelvr/wectools/issues"
+
+[[mods]]
+modId = "wectools"
+version = "${version}"
+displayName = "WorldEditColoredTools"
+displayURL = "https://modrinth.com/mod/wectools"
+logoFile = "wectools-logo.png"
+authors = "Wani4ka"
+description = "Adds colored tools to use as WorldEdit brushes."
+
+[[dependencies.wectools]]
+modId = "neoforge"
+mandatory = true
+type = "required"
+versionRange = "[20.2,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.wectools]]
+modId = "minecraft"
+mandatory = true
+type = "required"
+versionRange = "${minecraft_range}"
+ordering = "NONE"
+side = "BOTH"

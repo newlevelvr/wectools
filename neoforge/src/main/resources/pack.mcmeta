@@ -1,0 +1,9 @@
+{
+  "pack": {
+    "description": "WorldEdit Colored Tools resources",
+    "pack_format": 18,
+    "supported_formats": [18, 129],
+    "min_format": 18,
+    "max_format": 129
+  }
+}

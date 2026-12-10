@@ -1,0 +1,95 @@
+import groovy.json.JsonOutput
+
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.91'
+    id 'com.modrinth.minotaur' version '2.8.10'
+}
+
+version = mod_version
+group = 'ru.newlevelvr'
+
+def minecraftVersions = supported_minecraft_versions.split(',').toList()
+def assets = file('../src/main/resources/assets')
+def itemModels = fileTree(assets) { include 'wectools/models/item/*.json' }
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+sourceSets.main.java.srcDir('../src/shared/java')
+
+neoForge {
+    version = neo_version
+
+    runs {
+        client { client() }
+        server { server() }
+    }
+
+    mods {
+        wectools { sourceSet(sourceSets.main) }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+// The development environment uses Java 21, while the published classes support Java 17.
+configurations.configureEach {
+    if (canBeResolved) {
+        attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 21)
+    }
+}
+
+processResources {
+    def metadata = [
+        version: project.version,
+        minecraft_range: minecraftVersions.collect { "[${it}]" }.join(',')
+    ]
+    inputs.properties(metadata)
+    inputs.files(itemModels)
+    filteringCharset = 'UTF-8'
+    filesMatching('META-INF/neoforge.mods.toml') { expand(metadata) }
+    // Older NeoForge releases read the original FML descriptor name.
+    from('src/main/resources/META-INF/neoforge.mods.toml') {
+        into 'META-INF'
+        rename { 'mods.toml' }
+        expand(metadata)
+    }
+    from(assets) { into 'assets' }
+    from(new File(assets, 'wectools/icon.png')) { rename { 'wectools-logo.png' } }
+    doLast {
+        // Newer clients use item definitions to reference the original models.
+        def definitions = new File(destinationDir, 'assets/wectools/items')
+        definitions.mkdirs()
+        itemModels.each { model ->
+            def id = model.name - '.json'
+            def definition = [model: [type: 'minecraft:model', model: "wectools:item/${id}"]]
+            new File(definitions, model.name).setText(JsonOutput.toJson(definition) + '\n', 'UTF-8')
+        }
+    }
+}
+
+jar {
+    archiveBaseName = 'WorldEditColoredTools'
+    archiveClassifier = "neoforge-${minecraftVersions.first()}-${minecraftVersions.last()}"
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    from('../LICENSE')
+}
+
+modrinth {
+    token = System.getenv('MODRINTH_TOKEN')
+    projectId = 'FXHkJAKx'
+    versionNumber = project.version
+    uploadFile = jar
+    gameVersions = minecraftVersions
+    loaders = ['neoforge']
+}
+
+tasks.named('modrinth') {
+    dependsOn jar
+}
