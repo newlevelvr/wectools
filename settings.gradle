@@ -1,9 +1,13 @@
 pluginManagement {
     repositories {
-        maven {
-            name = 'Fabric'
-            url = 'https://maven.fabricmc.net/'
-        }
         gradlePluginPortal()
+        maven {
+            name = 'MinecraftForge'
+            url = 'https://maven.minecraftforge.net/'
+        }
     }
 }
+
+include('forge-legacy', 'forge-transitional')
+project(':forge-legacy').projectDir = file('forge/legacy')
+project(':forge-transitional').projectDir = file('forge/transitional')

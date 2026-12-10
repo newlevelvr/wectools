@@ -1,65 +1,41 @@
 package ru.newlevelvr.wectools.item;
 
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import ru.newlevelvr.wectools.WorldEditColoredTools;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegisterEvent;
+import ru.newlevelvr.wectools.ToolCatalog;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class Items {
+    private static final ResourceLocation WAND = identifier(ToolCatalog.WAND);
+    private static final List<ResourceLocation> ITEM_IDS = ToolCatalog.ITEM_IDS.stream()
+            .map(Items::identifier)
+            .toList();
 
-    private static final List<String> COLORS = List.of(
-            "gray", "lightgray", "white", "candle", "brown", "copper", "orange", "yellow", "lime",
-            "green", "cyan", "lightblue", "blue", "black", "purple", "violet", "pink", "red"
-    );
-    private static final List<String> TOOLS = List.of(
-            "wooden_pickaxe", "wooden_axe", "wooden_shovel", "wooden_hoe", "stick"
-    );
-
-    private static final List<Item> ITEMS = new ArrayList<>();
-
-    private static Item wand;
-
-    public static Item getWand() {
-        return wand;
+    public static void register(IEventBus modBus) {
+        modBus.addListener(Items::registerContent);
     }
 
-    public static final CreativeModeTab ITEM_GROUP = FabricCreativeModeTab.builder()
-            .title(Component.translatable("itemGroup.wectools.tools"))
-            .icon(() -> new ItemStack(getWand()))
-            .displayItems((_, entries) -> ITEMS.forEach(entries::accept))
-            .build();
-
-    private static Item registerTool(String id) {
-        var key = ResourceKey.create(Registries.ITEM, identifier(id));
-        var properties = new Item.Properties().setId(key).stacksTo(1);
-        var item = Registry.register(BuiltInRegistries.ITEM, key, new Item(properties));
-        ITEMS.add(item);
-        return item;
+    private static void registerContent(RegisterEvent event) {
+        event.register(Registries.ITEM, registry -> ITEM_IDS.forEach(id ->
+                registry.register(id, new Item(new Item.Properties().stacksTo(1)))));
+        event.register(Registries.CREATIVE_MODE_TAB, identifier(ToolCatalog.TAB_ID), () -> CreativeModeTab.builder()
+                .title(Component.translatable(ToolCatalog.TAB_TRANSLATION_KEY))
+                .icon(() -> new ItemStack(ForgeRegistries.ITEMS.getDelegateOrThrow(WAND).value()))
+                .displayItems((context, entries) -> ITEM_IDS.forEach(id ->
+                        entries.accept(ForgeRegistries.ITEMS.getDelegateOrThrow(id).value())))
+                .build());
     }
 
-    private static void registerToolGroup(String prefix) {
-        for (String color : COLORS) {
-            registerTool("%s_%s".formatted(prefix, color));
-        }
-    }
-
-    public static void registerTools() {
-        TOOLS.forEach(Items::registerToolGroup);
-        wand = registerTool("wand");
-        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, identifier("tools"), ITEM_GROUP);
-    }
-
-    private static Identifier identifier(String path) {
-        return Identifier.fromNamespaceAndPath(WorldEditColoredTools.MOD_ID, path);
+    private static ResourceLocation identifier(String path) {
+        return Objects.requireNonNull(ResourceLocation.tryBuild(ToolCatalog.MOD_ID, path));
     }
 }
